@@ -1,0 +1,32 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  check-secret:
+    name: Check secret
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify SUPABASE_ACCESS_TOKEN is set
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "OK: secret is set"
+          else
+            echo "NG: secret is not set"
+            exit 1
+          fi
+
+  deploy-production:
+    name: Deploy to production
+    needs: check-secret
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy
+        run: echo "deploying to production..."
